@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUMIT KUMAR // BRUTALIST PORTFOLIO</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg: #F4F4F0;
+      --surface: #FFFFFF;
+      --ink: #0A0A0A;
+      --muted: #404040;
+      --accent: #C8FF00;
+      --accent-2: #FF4D00;
+      --accent-3: #00E5FF;
+      --shadow-color: #0A0A0A;
+      --border-color: #0A0A0A;
+    }
+    .theme-dark {
+      --bg: #0A0A0A;
+      --surface: #141414;
+      --ink: #FFFFFF;
+      --muted: #D4D4D4;
+      --accent: #C8FF00;
+      --accent-2: #FF4D00;
+      --accent-3: #00E5FF;
+      --shadow-color: #C8FF00;
+      --border-color: #FFFFFF;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .font-mono-brutal {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    .brutal-root {
+      background-color: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    .brutal-box {
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 3px solid var(--border-color);
+      box-shadow: 6px 6px 0px var(--shadow-color);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+    .brutal-box-hover:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 9px 9px 0px var(--shadow-color);
+    }
+    .brutal-btn {
+      border: 3px solid var(--border-color);
+      box-shadow: 4px 4px 0px var(--shadow-color);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+      cursor: pointer;
+    }
+    .brutal-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px var(--shadow-color);
+    }
+    .brutal-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px var(--shadow-color);
+    }
+    .brutal-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(10, 10, 10, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(10, 10, 10, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .theme-dark .brutal-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(200, 255, 0, 0.10) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(200, 255, 0, 0.10) 1px, transparent 1px);
+    }
+    .theme-dark ::placeholder {
+      color: #A3A3A3;
+      opacity: 1;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 24s linear infinite;
+    }
+    .animate-marquee:hover {
+      animation-play-state: paused;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+    const h = React.createElement;
+    const { useState, useEffect, useRef } = React;
+
+    const PROFILE = {
+      name: "SUMIT KUMAR",
+      handle: "DEVIL-TECH-PRO",
+      role: "IT INFRASTRUCTURE & CYBERSECURITY",
+      location: "Lal Kuan, Ghaziabad, India",
+      phone: "+91-6398619948",
+      email: "kumarsumit151020@gmail.com",
+      github: "https://github.com/devil-tech-pro",
+      linkedin: "https://www.linkedin.com/in/sumit-kumar-972633338",
+      summary:
+        "Detail-oriented BCA graduate & MCA scholar with a strong foundation in IT Infrastructure, Networking, Windows and Linux systems, and technical troubleshooting. Hands-on exposure through academic projects and practical cybersecurity training, with knowledge of TCP/IP, hardware and software support, and system administration fundamentals."
+    };
+
+    const SKILLS = [
+      { name: "Kali Linux", cat: "CYBERSECURITY", level: "CORE" },
+      { name: "Burp Suite", cat: "CYBERSECURITY", level: "INTERMEDIATE" },
+      { name: "Nmap", cat: "CYBERSECURITY", level: "CORE" },
+      { name: "Phishing Detection", cat: "CYBERSECURITY", level: "PRACTICAL" },
+      { name: "Port Scanning", cat: "CYBERSECURITY", level: "CORE" },
+      { name: "Metadata Analysis", cat: "CYBERSECURITY", level: "PRACTICAL" },
+      { name: "TCP/IP & Networking", cat: "CYBERSECURITY", level: "CORE" },
+      { name: "HTTP / Web Security", cat: "CYBERSECURITY", level: "CORE" },
+      { name: "Linux Systems", cat: "CYBERSECURITY", level: "CORE" },
+      { name: "C", cat: "PROGRAMMING", level: "CORE" },
+      { name: "C++", cat: "PROGRAMMING", level: "CORE" },
+      { name: "Python", cat: "PROGRAMMING", level: "PRACTICAL" },
+      { name: "HTML5", cat: "PROGRAMMING", level: "CORE" },
+      { name: "CSS3", cat: "PROGRAMMING", level: "CORE" },
+      { name: "JavaScript", cat: "PROGRAMMING", level: "PRACTICAL" },
+      { name: "GitHub", cat: "TOOLS & DB", level: "CORE" },
+      { name: "MySQL (CRUD)", cat: "TOOLS & DB", level: "FOUNDATION" },
+      { name: "MS Excel / Word / PPT", cat: "TOOLS & DB", level: "CORE" }
+    ];
+
+    const PROJECTS = [
+      {
+        id: "cyber-python",
+        title: "CYBERSECURITY PYTHON TOOLS",
+        category: "CYBERSECURITY",
+        year: "2026",
+        tag: "SECURITY SUITE",
+        accent: "#C8FF00",
+        stack: ["Python", "Networking", "Sockets", "Metadata", "Security"],
+        short: "Modular security toolkit featuring URL Checker, Port Scanner, Password Strength Checker, Metadata Extractor, and Secure Messaging Prototype.",
+        details: [
+          "URL Checker: Inspects suspicious URL patterns and indicators for phishing detection.",
+          "Port Scanner: Scans target ports using TCP socket connections to identify open services.",
+          "Password Strength Checker: Evaluates entropy, length, and character-class diversity.",
+          "Metadata Extractor: Parses hidden file metadata for forensic and privacy review.",
+          "Secure Messaging Prototype: Demonstrates encrypted/protected message handling concepts."
+        ],
+        repoUrl: "https://github.com/devil-tech-pro"
+      },
+      {
+        id: "zerohunger",
+        title: "ZEROHUNGER WEBSITE",
+        category: "WEB",
+        year: "2025",
+        tag: "FRONTEND UI",
+        accent: "#00E5FF",
+        stack: ["HTML5", "CSS3", "JavaScript", "Responsive UI"],
+        short: "Responsive food-aid web platform featuring clean navigation and dedicated login & registration user interfaces.",
+        details: [
+          "Built a mobile-first responsive layout adaptable across desktop and handheld screens.",
+          "Designed structured Login and Registration UI forms with client-side validation.",
+          "Focused on accessible typography and clear call-to-action flows."
+        ],
+        repoUrl: "https://github.com/devil-tech-pro"
+      },
+      {
+        id: "ecommerce",
+        title: "E-COMMERCE WEBSITE",
+        category: "WEB",
+        year: "2025",
+        tag: "STOREFRONT",
+        accent: "#FF4D00",
+        stack: ["HTML5", "CSS3", "Grid / Flexbox"],
+        short: "Multi-section product listing storefront built with responsive CSS grid layouts and clean visual hierarchy.",
+        details: [
+          "Crafted structured product listing grids with consistent card spacing and pricing tags.",
+          "Implemented responsive breakpoints without external CSS frameworks.",
+          "Optimized layout readability for quick product scanning."
+        ],
+        repoUrl: "https://github.com/devil-tech-pro"
+      }
+    ];
+
+    const PORTS_DB = [
+      { port: "21", proto: "FTP", note: "File Transfer Protocol — prefer SFTP (22)" },
+      { port: "22", proto: "SSH", note: "Secure Shell — key-based auth recommended" },
+      { port: "23", proto: "TELNET", note: "Unencrypted remote login — disable immediately" },
+      { port: "53", proto: "DNS", note: "Domain Name System — monitor for spoofing" },
+      { port: "80", proto: "HTTP", note: "Unencrypted web traffic — redirect to 443" },
+      { port: "443", proto: "HTTPS", note: "TLS-encrypted web traffic" },
+      { port: "3306", proto: "MySQL", note: "Database port — bind to localhost / firewall" }
+    ];
+
+    function ThreeHeroCanvas({ darkMode, wireframe, speed, paused, pulseSignal }) {
+      const mountRef = useRef(null);
+      const stateRef = useRef({ darkMode, wireframe, speed, paused, pulse: 0 });
+
+      useEffect(() => {
+        stateRef.current.darkMode = darkMode;
+        stateRef.current.wireframe = wireframe;
+        stateRef.current.speed = speed;
+        stateRef.current.paused = paused;
+      }, [darkMode, wireframe, speed, paused]);
+
+      useEffect(() => {
+        if (pulseSignal > 0) {
+          stateRef.current.pulse = 1.0;
+        }
+      }, [pulseSignal]);
+
+      useEffect(() => {
+        const container = mountRef.current;
+        if (!container || typeof THREE === "undefined") return;
+
+        let renderer;
+        try {
+          renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        } catch (e) {
+          return;
+        }
+
+        const width = container.clientWidth || 360;
+        const height = container.clientHeight || 320;
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        container.innerHTML = "";
+        container.appendChild(renderer.domElement);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 1000);
+        camera.position.z = 5.2;
+
+        const group = new THREE.Group();
+        scene.add(group);
+
+        const icoGeo = new THREE.IcosahedronGeometry(1.6, 1);
+        const icoMat = new THREE.MeshStandardMaterial({
+          color: 0xc8ff00,
+          wireframe: true,
+          roughness: 0.3,
+          metalness: 0.4
+        });
+        const icoMesh = new THREE.Mesh(icoGeo, icoMat);
+        group.add(icoMesh);
+
+        const coreGeo = new THREE.OctahedronGeometry(0.82, 0);
+        const coreMat = new THREE.MeshStandardMaterial({
+          color: 0xff4d00,
+          wireframe: false,
+          flatShading: true,
+          roughness: 0.4
+        });
+        const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+        group.add(coreMesh);
+
+        const ringGeo = new THREE.TorusGeometry(2.15, 0.035, 8, 48);
+        const ringMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff, wireframe: true });
+        const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+        ringMesh.rotation.x = Math.PI / 2.6;
+        group.add(ringMesh);
+
+        const cubes = [];
+        const cubeGeo = new THREE.BoxGeometry(0.24, 0.24, 0.24);
+        for (let i = 0; i < 14; i++) {
+          const mat = new THREE.MeshBasicMaterial({
+            color: i % 2 === 0 ? 0x0a0a0a : 0x00e5ff,
+            wireframe: true
+          });
+          const cube = new THREE.Mesh(cubeGeo, mat);
+          const angle = (i / 14) * Math.PI * 2;
+          const radius = 2.4 + (i % 3) * 0.32;
+          cube.position.set(
+            Math.cos(angle) * radius,
+            Math.sin(angle * 2) * 0.9,
+            Math.sin(angle) * radius
+          );
+          cube.userData = { angle, radius, speedOffset: 0.5 + (i % 4) * 0.2 };
+          group.add(cube);
+          cubes.push(cube);
+        }
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+        dirLight.position.set(4, 6, 5);
+        scene.add(dirLight);
+
+        let mouseX = 0;
+        let mouseY = 0;
+        const onMouseMove = (e) => {
+          const rect = container.getBoundingClientRect();
+          if (rect.width && rect.height) {
+            mouseX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+            mouseY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+          }
+        };
+        window.addEventListener("mousemove", onMouseMove);
+
+        const onResize = () => {
+          if (!container) return;
+          const w = container.clientWidth || 320;
+          const hgt = container.clientHeight || 320;
+          camera.aspect = w / hgt;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, hgt);
+        };
+        window.addEventListener("resize", onResize);
+
+        let animId;
+        const animate = () => {
+          animId = requestAnimationFrame(animate);
+          const st = stateRef.current;
+
+          icoMat.wireframe = st.wireframe;
+          icoMat.color.setHex(st.darkMode ? 0xc8ff00 : 0x0a0a0a);
+          coreMat.color.setHex(st.darkMode ? 0xff4d00 : 0xc8ff00);
+          ringMat.color.setHex(st.darkMode ? 0x00e5ff : 0xff4d00);
+          cubes.forEach((c, idx) => {
+            c.material.color.setHex(
+              idx % 2 === 0 ? (st.darkMode ? 0xffffff : 0x0a0a0a) : 0xff4d00
+            );
+          });
+
+          if (st.pulse > 0.01) {
+            const s = 1 + st.pulse * 0.22;
+            group.scale.set(s, s, s);
+            st.pulse *= 0.9;
+          } else {
+            group.scale.set(1, 1, 1);
+          }
+
+          if (!st.paused) {
+            const step = 0.008 * st.speed;
+            icoMesh.rotation.x += step * 0.9;
+            icoMesh.rotation.y += step * 1.3;
+            coreMesh.rotation.x -= step * 1.5;
+            coreMesh.rotation.y -= step * 1.1;
+            ringMesh.rotation.z += step * 1.2;
+
+            cubes.forEach((c) => {
+              c.userData.angle += step * 0.6 * c.userData.speedOffset;
+              c.position.x = Math.cos(c.userData.angle) * c.userData.radius;
+              c.position.z = Math.sin(c.userData.angle) * c.userData.radius;
+              c.rotation.x += step * 2;
+              c.rotation.y += step * 2;
+            });
+          }
+
+          group.rotation.y += (mouseX * 0.45 - group.rotation.y) * 0.05;
+          group.rotation.x += (mouseY * 0.35 - group.rotation.x) * 0.05;
+          renderer.render(scene, camera);
+        };
+        animate();
+
+        return () => {
+          cancelAnimationFrame(animId);
+          window.removeEventListener("mousemove", onMouseMove);
+          window.removeEventListener("resize", onResize);
+          renderer.dispose();
+        };
+      }, []);
+
+      return h("div", {
+        ref: mountRef,
+        className: "w-full h-full min-h-[300px] sm:min-h-[340px]",
+        "aria-label": "Interactive Three.js 3D Cyber-Brutalist Geometry"
+      });
+    }
+
+    function App() {
+      const [darkMode, setDarkMode] = useState(false);
+      const [menuOpen, setMenuOpen] = useState(false);
+      const [wireframe, setWireframe] = useState(true);
+      const [speed, setSpeed] = useState(1);
+      const [paused, setPaused] = useState(false);
+      const [pulseSignal, setPulseSignal] = useState(0);
+
+      const [skillFilter, setSkillFilter] = useState("ALL");
+      const [projectFilter, setProjectFilter] = useState("ALL");
+      const [selectedProject, setSelectedProject] = useState(null);
+
+      const [testPassword, setTestPassword] = useState("Sumit@2026!Sec");
+      const [portQuery, setPortQuery] = useState("");
+
+      const [toast, setToast] = useState("");
+      const [formState, setFormState] = useState({ name: "", email: "", message: "" });
+      const [terminalLogs, setTerminalLogs] = useState([
+        "> SYSTEM READY // PORT 443 LISTENING",
+        "> NODE: GHAZIABAD_IN // STATUS: AVAILABLE FOR HIRE"
+      ]);
+
+      useEffect(() => {
+        document.body.classList.toggle("theme-dark", darkMode);
+      }, [darkMode]);
+
+      const showToast = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(""), 2800);
+      };
+
+      const fallbackCopy = (text, label) => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast(label + " COPIED: " + text);
+        } catch (e) {
+          showToast("COPY FAILED — USE: " + text);
+        }
+        document.body.removeChild(ta);
+      };
+
+      const copyText = (text, label) => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(label + " COPIED: " + text),
+            () => fallbackCopy(text, label)
+          );
+        } else {
+          fallbackCopy(text, label);
+        }
+      };
+
+      const evaluatePassword = (pw) => {
+        let score = 0;
+        if (pw.length >= 8) score += 25;
+        if (pw.length >= 12) score += 15;
+        if (/[A-Z]/.test(pw)) score += 15;
+        if (/[a-z]/.test(pw)) score += 15;
+        if (/[0-9]/.test(pw)) score += 15;
+        if (/[^A-Za-z0-9]/.test(pw)) score += 15;
+        const label =
+          score >= 85 ? "STRONG // HARDENED" : score >= 55 ? "MODERATE // UPGRADE" : "WEAK // VULNERABLE";
+        const color = score >= 85 ? "#C8FF00" : score >= 55 ? "#00E5FF" : "#FF4D00";
+        return { score, label, color };
+      };
+
+      const pwEval = evaluatePassword(testPassword);
+      const filteredSkills =
+        skillFilter === "ALL" ? SKILLS : SKILLS.filter((s) => s.cat === skillFilter);
+      const filteredProjects =
+        projectFilter === "ALL" ? PROJECTS : PROJECTS.filter((p) => p.category === projectFilter);
+      const filteredPorts = PORTS_DB.filter(
+        (p) =>
+          p.port.includes(portQuery.trim()) ||
+          p.proto.toLowerCase().includes(portQuery.trim().toLowerCase())
+      );
+
+      const handleContactSubmit = (e) => {
+        e.preventDefault();
+        if (!formState.name.trim() || !formState.email.trim() || !formState.message.trim()) {
+          showToast("ERROR: ALL FIELDS REQUIRED");
+          return;
+        }
+        const timestamp = new Date().toLocaleTimeString();
+        setTerminalLogs((prev) => [
+          ...prev,
+          "> [" + timestamp + "] PACKET QUEUED FROM " + formState.name.toUpperCase() + " (" + formState.email + ")",
+          '> PAYLOAD: "' + formState.message.slice(0, 60) + (formState.message.length > 60 ? "..." : "") + '"',
+          "> READY TO DISPATCH VIA EMAIL CLIENT."
+        ]);
+        showToast("PACKET LOGGED IN TERMINAL! CLICK OPEN MAIL CLIENT TO SEND.");
+      };
+
+      return h(
+        "div",
+        { className: "brutal-root brutal-grid-bg " + (darkMode ? "theme-dark" : "") },
+
+        toast &&
+          h(
+            "div",
+            {
+              className:
+                "fixed bottom-5 right-5 z-50 brutal-box bg-[#C8FF00] text-[#0A0A0A] px-4 py-3 font-mono-brutal text-xs sm:text-sm font-bold uppercase",
+              style: { backgroundColor: "#C8FF00", color: "#0A0A0A" }
+            },
+            "[SYS] " + toast
+          ),
+
+        // Navbar
+        h(
+          "header",
+          {
+            className: "sticky top-0 z-40 border-b-4",
+            style: {
+              backgroundColor: "var(--surface)",
+              color: "var(--ink)",
+              borderColor: "var(--border-color)"
+            }
+          },
+          h(
+            "div",
+            { className: "max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3" },
+            h(
+              "a",
+              {
+                href: "#top",
+                className: "font-mono-brutal font-black text-base sm:text-lg tracking-tight flex items-center gap-2"
+              },
+              h("span", { className: "inline-block w-4 h-4 bg-[#C8FF00] border-2 border-[#0A0A0A]" }),
+              "SUMIT.K // ",
+              h("span", { className: "hidden sm:inline text-[#FF4D00]" }, "DEVIL-TECH-PRO")
+            ),
+            h(
+              "nav",
+              { className: "hidden md:flex items-center gap-2 font-mono-brutal text-xs font-bold uppercase" },
+              h("a", { href: "#about", className: "px-3 py-1.5 hover:bg-[#C8FF00] hover:text-[#0A0A0A]" }, "01.ABOUT"),
+              h("a", { href: "#skills", className: "px-3 py-1.5 hover:bg-[#C8FF00] hover:text-[#0A0A0A]" }, "02.SKILLS"),
+              h("a", { href: "#projects", className: "px-3 py-1.5 hover:bg-[#C8FF00] hover:text-[#0A0A0A]" }, "03.PROJECTS"),
+              h("a", { href: "#experience", className: "px-3 py-1.5 hover:bg-[#C8FF00] hover:text-[#0A0A0A]" }, "04.EXPERIENCE"),
+              h(
+                "a",
+                {
+                  href: "#contact",
+                  className: "px-3 py-1.5 font-black transition-colors " + (darkMode ? "bg-[#FFFFFF] text-[#0A0A0A] hover:bg-[#FF4D00]" : "bg-[#0A0A0A] text-[#FFFFFF] hover:bg-[#FF4D00] hover:text-[#0A0A0A]")
+                },
+                "05.CONTACT"
+              )
+            ),
+            h(
+              "div",
+              { className: "flex items-center gap-2" },
+              h(
+                "button",
+                {
+                  onClick: () => setDarkMode(!darkMode),
+                  className: "brutal-btn px-3 py-1.5 font-mono-brutal text-xs font-black uppercase bg-[#C8FF00] text-[#0A0A0A]"
+                },
+                darkMode ? "LIGHT MODE" : "DARK MODE"
+              ),
+              h(
+                "button",
+                {
+                  onClick: () => setMenuOpen(!menuOpen),
+                  className: "md:hidden brutal-btn px-3 py-1.5 font-mono-brutal text-xs font-black uppercase",
+                  style: { backgroundColor: "var(--surface)", color: "var(--ink)" }
+                },
+                menuOpen ? "CLOSE" : "MENU"
+              )
+            )
+          ),
+          menuOpen &&
+            h(
+              "div",
+              {
+                className: "md:hidden border-t-4 p-4 flex flex-col gap-2 font-mono-brutal text-sm font-bold uppercase",
+                style: { backgroundColor: "var(--surface)", color: "var(--ink)", borderColor: "var(--border-color)" }
+              },
+              h("a", { href: "#about", onClick: () => setMenuOpen(false), className: "p-2 border-2 border-current" }, "01. ABOUT"),
+              h("a", { href: "#skills", onClick: () => setMenuOpen(false), className: "p-2 border-2 border-current" }, "02. SKILLS"),
+              h("a", { href: "#projects", onClick: () => setMenuOpen(false), className: "p-2 border-2 border-current" }, "03. PROJECTS"),
+              h("a", { href: "#experience", onClick: () => setMenuOpen(false), className: "p-2 border-2 border-current" }, "04. EXPERIENCE"),
+              h("a", { href: "#contact", onClick: () => setMenuOpen(false), className: "p-2 bg-[#C8FF00] text-[#0A0A0A] border-2 border-[#0A0A0A]" }, "05. CONTACT")
+            )
+        ),
+
+        // Marquee
+        h(
+          "div",
+          {
+            className: "border-b-4 bg-[#C8FF00] text-[#0A0A0A] overflow-hidden py-2 font-mono-brutal text-xs sm:text-sm font-black uppercase tracking-wider",
+            style: { borderColor: "var(--border-color)" }
+          },
+          h(
+            "div",
+            { className: "animate-marquee" },
+            [
+              "CYBERSECURITY INTERN @ CCITINDIA",
+              "//",
+              "MCA PURSUING (2028) • BCA (2026)",
+              "//",
+              "IT INFRASTRUCTURE & NETWORKING",
+              "//",
+              "KALI LINUX • NMAP • BURP SUITE",
+              "//",
+              "C • C++ • PYTHON • HTML5 • CSS • JS",
+              "//",
+              "CYBERSECURITY INTERN @ CCITINDIA",
+              "//",
+              "MCA PURSUING (2028) • BCA (2026)",
+              "//",
+              "IT INFRASTRUCTURE & NETWORKING",
+              "//",
+              "KALI LINUX • NMAP • BURP SUITE",
+              "//"
+            ].map((txt, idx) => h("span", { key: idx, className: "mx-4" }, txt))
+          )
+        ),
+
+        // Main Content
+        h(
+          "main",
+          { id: "top", className: "max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-16" },
+
+          // HERO
+          h(
+            "section",
+            { id: "about", className: "brutal-box p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden" },
+            h(
+              "div",
+              { className: "flex flex-wrap items-center justify-between gap-2 mb-6" },
+              h(
+                "span",
+                { className: "font-mono-brutal text-xs font-black px-3 py-1 bg-[#FF4D00] text-[#0A0A0A] border-2 border-[#0A0A0A]" },
+                "MCA PURSUING (2028) // BCA 2026"
+              ),
+              h("span", { className: "font-mono-brutal text-xs font-bold uppercase", style: { color: "var(--muted)" } }, "LOC: " + PROFILE.location)
+            ),
+            h(
+              "div",
+              { className: "grid grid-cols-1 lg:grid-cols-12 gap-8 items-center" },
+              h(
+                "div",
+                { className: "lg:col-span-7 space-y-5 z-10" },
+                h(
+                  "h1",
+                  { className: "text-4xl sm:text-6xl font-black tracking-tighter leading-none uppercase" },
+                  "SUMIT ",
+                  h(
+                    "span",
+                    { className: "inline-block bg-[#C8FF00] text-[#0A0A0A] px-2.5 border-2 border-[#0A0A0A]" },
+                    "KUMAR"
+                  )
+                ),
+                h("p", { className: "font-mono-brutal text-xs sm:text-sm font-bold uppercase tracking-wide text-[#FF4D00]" }, ">_ " + PROFILE.role),
+                h("p", { className: "text-sm sm:text-base leading-relaxed font-medium" }, PROFILE.summary),
+
+                // Telemetry Stats Strip
+                h(
+                  "div",
+                  { className: "grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 font-mono-brutal text-xs" },
+                  [
+                    { k: "DEGREE", v: "MCA '28" },
+                    { k: "INTERN", v: "CCITINDIA" },
+                    { k: "TRAINING", v: "90 HRS SEC" },
+                    { k: "STATUS", v: "OPEN TO WORK" }
+                  ].map((st) =>
+                    h(
+                      "div",
+                      { key: st.k, className: "p-2.5 border-2 border-current" },
+                      h("div", { className: "text-[10px] font-bold opacity-75" }, st.k),
+                      h("div", { className: "font-black text-xs sm:text-sm mt-0.5" }, st.v)
+                    )
+                  )
+                ),
+
+                h(
+                  "div",
+                  { className: "flex flex-wrap gap-3 pt-1" },
+                  h("a", { href: "#projects", className: "brutal-btn px-5 py-2.5 bg-[#C8FF00] text-[#0A0A0A] font-mono-brutal text-xs sm:text-sm font-black uppercase" }, "VIEW PROJECTS ↓"),
+                  h(
+                    "a",
+                    {
+                      href: PROFILE.github,
+                      target: "_blank",
+                      rel: "noopener noreferrer",
+                      className: "brutal-btn px-4 py-2.5 font-mono-brutal text-xs sm:text-sm font-black uppercase",
+                      style: { backgroundColor: "var(--surface)", color: "var(--ink)" }
+                    },
+                    "GITHUB ↗"
+                  ),
+                  h(
+                    "a",
+                    {
+                      href: PROFILE.linkedin,
+                      target: "_blank",
+                      rel: "noopener noreferrer",
+                      className: "brutal-btn px-4 py-2.5 bg-[#00E5FF] text-[#0A0A0A] font-mono-brutal text-xs sm:text-sm font-black uppercase"
+                    },
+                    "LINKEDIN ↗"
+                  )
+                )
+              ),
+              h(
+                "div",
+                { className: "lg:col-span-5 flex flex-col" },
+                h(
+                  "div",
+                  {
+                    className: "relative overflow-hidden",
+                    style: {
+                      borderWidth: "3px",
+                      borderStyle: "solid",
+                      borderColor: "var(--border-color)",
+                      backgroundColor: darkMode ? "#0D0D0D" : "#EAEAE2"
+                    }
+                  },
+                  h(
+                    "div",
+                    { className: "px-2.5 py-1.5 border-b-2 border-current flex items-center justify-between font-mono-brutal text-[10px] font-black uppercase" },
+                    h("span", null, "THREE.JS // WEBGL_NODE"),
+                    h("span", null, paused ? "PAUSED" : speed + "X LIVE")
+                  ),
+                  h(ThreeHeroCanvas, { darkMode, wireframe, speed, paused, pulseSignal }),
+                  h(
+                    "div",
+                    { className: "p-2 border-t-2 border-current flex flex-wrap gap-1.5 font-mono-brutal text-[10px] font-bold" },
+                    h(
+                      "button",
+                      {
+                        onClick: () => setWireframe(!wireframe),
+                        className: "px-2 py-1 border-2 border-[#0A0A0A] bg-[#C8FF00] text-[#0A0A0A] cursor-pointer"
+                      },
+                      wireframe ? "MODE: WIRE" : "MODE: SOLID"
+                    ),
+                    h(
+                      "button",
+                      {
+                        onClick: () => setSpeed(speed === 1 ? 2.5 : 1),
+                        className: "px-2 py-1 border-2 border-current cursor-pointer"
+                      },
+                      "SPEED: " + speed + "X"
+                    ),
+                    h(
+                      "button",
+                      {
+                        onClick: () => setPulseSignal((p) => p + 1),
+                        className: "px-2 py-1 border-2 border-[#0A0A0A] bg-[#00E5FF] text-[#0A0A0A] cursor-pointer"
+                      },
+                      "PULSE 3D"
+                    ),
+                    h(
+                      "button",
+                      {
+                        onClick: () => setPaused(!paused),
+                        className: "px-2 py-1 border-2 border-[#0A0A0A] bg-[#FF4D00] text-[#0A0A0A] cursor-pointer"
+                      },
+                      paused ? "PLAY" : "PAUSE"
+                    )
+                  )
+                )
+              )
+            )
+          ),
+
+          // SKILLS MATRIX
+          h(
+            "section",
+            { id: "skills", className: "space-y-6" },
+            h(
+              "div",
+              { className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4" },
+              h(
+                "div",
+                null,
+                h("span", { className: "font-mono-brutal text-xs font-black bg-[#C8FF00] text-[#0A0A0A] px-2.5 py-1 border-2 border-[#0A0A0A] uppercase" }, "02 // TECHNICAL ARSENAL"),
+                h("h2", { className: "text-3xl sm:text-4xl font-black uppercase tracking-tight mt-2" }, "SKILLS & TOOLING")
+              ),
+              h(
+                "div",
+                { className: "flex flex-wrap gap-2 font-mono-brutal text-xs font-black" },
+                ["ALL", "CYBERSECURITY", "PROGRAMMING", "TOOLS & DB"].map((cat) =>
+                  h(
+                    "button",
+                    {
+                      key: cat,
+                      onClick: () => setSkillFilter(cat),
+                      className: "brutal-btn px-3 py-1.5 uppercase " + (skillFilter === cat ? "bg-[#C8FF00] text-[#0A0A0A]" : ""),
+                      style: skillFilter !== cat ? { backgroundColor: "var(--surface)", color: "var(--ink)" } : {}
+                    },
+                    cat
+                  )
+                )
+              )
+            ),
+            h(
+              "div",
+              { className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4" },
+              filteredSkills.map((skill) =>
+                h(
+                  "div",
+                  { key: skill.name, className: "brutal-box brutal-box-hover p-4 flex flex-col justify-between" },
+                  h("span", { className: "font-mono-brutal text-[10px] font-bold uppercase", style: { color: "var(--muted)" } }, skill.cat),
+                  h("div", { className: "font-black text-sm sm:text-base my-2 uppercase leading-tight" }, skill.name),
+                  h("span", { className: "self-start font-mono-brutal text-[10px] font-black px-2 py-0.5 bg-[#C8FF00] text-[#0A0A0A] border border-[#0A0A0A]" }, skill.level)
+                )
+              )
+            )
+          ),
+
+          // PROJECTS + SECURITY LAB
+          h(
+            "section",
+            { id: "projects", className: "space-y-8" },
+            h(
+              "div",
+              { className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4" },
+              h(
+                "div",
+                null,
+                h("span", { className: "font-mono-brutal text-xs font-black bg-[#FF4D00] text-[#0A0A0A] px-2.5 py-1 uppercase border-2 border-[#0A0A0A]" }, "03 // DEPLOYED WORK"),
+                h("h2", { className: "text-3xl sm:text-4xl font-black uppercase tracking-tight mt-2" }, "FEATURED PROJECTS")
+              ),
+              h(
+                "div",
+                { className: "flex flex-wrap gap-2 font-mono-brutal text-xs font-black" },
+                ["ALL", "CYBERSECURITY", "WEB"].map((cat) =>
+                  h(
+                    "button",
+                    {
+                      key: cat,
+                      onClick: () => setProjectFilter(cat),
+                      className: "brutal-btn px-3 py-1.5 uppercase " + (projectFilter === cat ? "bg-[#00E5FF] text-[#0A0A0A]" : ""),
+                      style: projectFilter !== cat ? { backgroundColor: "var(--surface)", color: "var(--ink)" } : {}
+                    },
+                    cat
+                  )
+                )
+              )
+            ),
+            h(
+              "div",
+              { className: "grid grid-cols-1 md:grid-cols-3 gap-6" },
+              filteredProjects.map((proj) =>
+                h(
+                  "article",
+                  { key: proj.id, className: "brutal-box brutal-box-hover flex flex-col justify-between overflow-hidden" },
+                  h(
+                    "div",
+                    null,
+                    h(
+                      "div",
+                      {
+                        className: "px-4 py-2 flex items-center justify-between font-mono-brutal text-xs font-black text-[#0A0A0A]",
+                        style: { backgroundColor: proj.accent, borderBottomWidth: "3px", borderBottomStyle: "solid", borderBottomColor: "var(--border-color)" }
+                      },
+                      h("span", null, proj.tag),
+                      h("span", null, proj.year)
+                    ),
+                    h(
+                      "div",
+                      { className: "p-5 space-y-3" },
+                      h("h3", { className: "text-xl font-black uppercase tracking-tight" }, proj.title),
+                      h("p", { className: "text-sm leading-relaxed", style: { color: "var(--muted)" } }, proj.short),
+                      h(
+                        "div",
+                        { className: "flex flex-wrap gap-1.5 pt-1" },
+                        proj.stack.map((tech) =>
+                          h("span", { key: tech, className: "font-mono-brutal text-[11px] font-bold px-2 py-0.5 border-2 border-current" }, tech)
+                        )
+                      )
+                    )
+                  ),
+                  h(
+                    "div",
+                    { className: "p-5 pt-0 flex gap-2" },
+                    h(
+                      "button",
+                      {
+                        onClick: () => setSelectedProject(proj),
+                        className: "brutal-btn flex-1 py-2 bg-[#C8FF00] text-[#0A0A0A] font-mono-brutal text-xs font-black uppercase"
+                      },
+                      "INSPECT SPECS"
+                    ),
+                    h(
+                      "a",
+                      {
+                        href: proj.repoUrl,
+                        target: "_blank",
+                        rel: "noopener noreferrer",
+                        className: "brutal-btn px-3 py-2 font-mono-brutal text-xs font-black uppercase",
+                        style: { backgroundColor: "var(--surface)", color: "var(--ink)" }
+                      },
+                      "CODE ↗"
+                    )
+                  )
+                )
+              )
+            ),
+            // Security Lab
+            h(
+              "div",
+              { className: "brutal-box p-6 space-y-5" },
+              h(
+                "div",
+                {
+                  className: "flex flex-wrap items-center justify-between gap-2 pb-3",
+                  style: { borderBottomWidth: "3px", borderBottomStyle: "solid", borderColor: "var(--border-color)" }
+                },
+                h(
+                  "div",
+                  null,
+                  h("span", { className: "font-mono-brutal text-xs font-black text-[#FF4D00] uppercase" }, "INTERACTIVE DEMO // INSPIRED BY CYBERSECURITY PYTHON TOOLS"),
+                  h("h3", { className: "text-xl sm:text-2xl font-black uppercase" }, "LIVE SECURITY DIAGNOSTIC LAB")
+                ),
+                h("span", { className: "font-mono-brutal text-xs font-bold px-2.5 py-1 bg-[#C8FF00] text-[#0A0A0A] border-2 border-[#0A0A0A]" }, "CLIENT-SIDE SANDBOX")
+              ),
+              h(
+                "div",
+                { className: "grid grid-cols-1 lg:grid-cols-2 gap-6" },
+                h(
+                  "div",
+                  { className: "p-4 border-2 border-current space-y-3" },
+                  h("div", { className: "font-mono-brutal text-xs font-black uppercase" }, "01. PASSWORD STRENGTH ANALYZER"),
+                  h("input", {
+                    type: "text",
+                    value: testPassword,
+                    onChange: (e) => setTestPassword(e.target.value),
+                    placeholder: "Type a password to test...",
+                    className: "w-full p-2.5 border-2 border-current font-mono-brutal text-sm bg-transparent focus:outline-none"
+                  }),
+                  h(
+                    "div",
+                    { className: "w-full h-4 border-2 border-current bg-black/20 overflow-hidden" },
+                    h("div", {
+                      className: "h-full transition-all duration-200",
+                      style: { width: pwEval.score + "%", backgroundColor: pwEval.color }
+                    })
+                  ),
+                  h(
+                    "div",
+                    { className: "flex justify-between font-mono-brutal text-xs font-bold" },
+                    h("span", null, "SCORE: " + pwEval.score + "/100"),
+                    h("span", null, pwEval.label)
+                  )
+                ),
+                h(
+                  "div",
+                  { className: "p-4 border-2 border-current space-y-3" },
+                  h(
+                    "div",
+                    { className: "flex items-center justify-between gap-2" },
+                    h("span", { className: "font-mono-brutal text-xs font-black uppercase" }, "02. TCP/IP PORT AUDIT REFERENCE"),
+                    h("input", {
+                      type: "text",
+                      value: portQuery,
+                      onChange: (e) => setPortQuery(e.target.value),
+                      placeholder: "Filter port (e.g. 22, SSH)",
+                      className: "px-2.5 py-1 border-2 border-current font-mono-brutal text-xs bg-transparent w-44 focus:outline-none"
+                    })
+                  ),
+                  h(
+                    "div",
+                    { className: "max-h-36 overflow-y-auto space-y-1.5 font-mono-brutal text-xs" },
+                    filteredPorts.map((item) =>
+                      h(
+                        "div",
+                        { key: item.port, className: "flex items-center justify-between border-b border-current/25 pb-1 gap-2" },
+                        h("span", { className: "font-black" }, "PORT " + item.port + " (" + item.proto + ")"),
+                        h("span", { className: "truncate", style: { color: "var(--muted)" } }, item.note)
+                      )
+                    ),
+                    filteredPorts.length === 0 && h("div", { style: { color: "var(--muted)" } }, "No matching port in reference table.")
+                  )
+                )
+              )
+            )
+          ),
+
+          // EXPERIENCE & EDUCATION
+          h(
+            "section",
+            { id: "experience", className: "grid grid-cols-1 lg:grid-cols-12 gap-6" },
+            h(
+              "div",
+              { className: "lg:col-span-6 brutal-box p-6 space-y-5" },
+              h("span", { className: "font-mono-brutal text-xs font-black bg-[#C8FF00] text-[#0A0A0A] px-2.5 py-1 border-2 border-[#0A0A0A] uppercase" }, "04 // EXPERIENCE & TRAINING"),
+              h(
+                "div",
+                { className: "border-l-4 border-[#FF4D00] pl-4 space-y-1" },
+                h("div", { className: "font-mono-brutal text-xs font-bold text-[#FF4D00]" }, "FEB 2026 – JUL 2026"),
+                h("h3", { className: "text-xl font-black uppercase" }, "CYBERSECURITY INTERN"),
+                h("div", { className: "font-mono-brutal text-sm font-bold" }, "CCITindia"),
+                h("p", { className: "text-sm pt-1", style: { color: "var(--muted)" } }, "Working on cybersecurity fundamentals, network security, Kali Linux tools, and ethical hacking concepts.")
+              ),
+              h(
+                "div",
+                { className: "pt-2 space-y-3" },
+                h("h4", { className: "font-mono-brutal text-xs font-black uppercase", style: { color: "var(--muted)" } }, "CERTIFICATIONS & DIPLOMAS"),
+                h(
+                  "div",
+                  { className: "p-3 border-2 border-current" },
+                  h("div", { className: "font-black text-sm uppercase" }, "90 Hours Cybersecurity Training"),
+                  h("div", { className: "font-mono-brutal text-xs mt-1", style: { color: "var(--muted)" } }, "Ethical Hacking, Network Security, VA, Kali Linux, Burp Suite")
+                ),
+                h(
+                  "div",
+                  { className: "p-3 border-2 border-current" },
+                  h("div", { className: "font-black text-sm uppercase" }, "1-Year Computer Diploma"),
+                  h("div", { className: "font-mono-brutal text-xs mt-1", style: { color: "var(--muted)" } }, "C, C++, HTML, CSS, CorelDRAW, Computer Fundamentals")
+                )
+              )
+            ),
+            h(
+              "div",
+              { className: "lg:col-span-6 brutal-box p-6 space-y-5 flex flex-col justify-between" },
+              h(
+                "div",
+                { className: "space-y-4" },
+                h("span", { className: "font-mono-brutal text-xs font-black bg-[#00E5FF] text-[#0A0A0A] px-2.5 py-1 border-2 border-[#0A0A0A] uppercase" }, "EDUCATION & STRENGTHS"),
+                h(
+                  "div",
+                  { className: "space-y-3" },
+                  h(
+                    "div",
+                    { className: "p-3 border-2 border-current flex justify-between items-start gap-2" },
+                    h(
+                      "div",
+                      null,
+                      h("div", { className: "font-black text-sm uppercase" }, "Master of Computer Applications (MCA)"),
+                      h("div", { className: "font-mono-brutal text-xs", style: { color: "var(--muted)" } }, "Currently Pursuing")
+                    ),
+                    h("span", { className: "font-mono-brutal text-xs font-black bg-[#FF4D00] text-[#0A0A0A] px-2 py-0.5 border border-[#0A0A0A]" }, "2028 (PURSUING)")
+                  ),
+                  h(
+                    "div",
+                    { className: "p-3 border-2 border-current flex justify-between items-start gap-2" },
+                    h(
+                      "div",
+                      null,
+                      h("div", { className: "font-black text-sm uppercase" }, "Bachelor of Computer Applications (BCA)"),
+                      h("div", { className: "font-mono-brutal text-xs", style: { color: "var(--muted)" } }, "Chaudhary Charan Singh University (CCSU)")
+                    ),
+                    h("span", { className: "font-mono-brutal text-xs font-black bg-[#C8FF00] text-[#0A0A0A] px-2 py-0.5 border border-[#0A0A0A]" }, "2026")
+                  ),
+                  h(
+                    "div",
+                    { className: "p-3 border-2 border-current flex justify-between items-start gap-2" },
+                    h(
+                      "div",
+                      null,
+                      h("div", { className: "font-black text-sm uppercase" }, "12th Standard"),
+                      h("div", { className: "font-mono-brutal text-xs", style: { color: "var(--muted)" } }, "Raghuveer Sahai Inter College, Aligarh")
+                    ),
+                    h("span", { className: "font-mono-brutal text-xs font-black px-2 py-0.5 border border-current" }, "2023")
+                  ),
+                  h(
+                    "div",
+                    { className: "p-3 border-2 border-current flex justify-between items-start gap-2" },
+                    h(
+                      "div",
+                      null,
+                      h("div", { className: "font-black text-sm uppercase" }, "10th Standard"),
+                      h("div", { className: "font-mono-brutal text-xs", style: { color: "var(--muted)" } }, "Raghuveer Sahai Inter College, Aligarh")
+                    ),
+                    h("span", { className: "font-mono-brutal text-xs font-black px-2 py-0.5 border border-current" }, "2021")
+                  )
+                )
+              ),
+              h(
+                "div",
+                null,
+                h("h4", { className: "font-mono-brutal text-xs font-black uppercase mb-2", style: { color: "var(--muted)" } }, "CORE STRENGTHS"),
+                h(
+                  "div",
+                  { className: "flex flex-wrap gap-2 font-mono-brutal text-xs font-bold uppercase" },
+                  ["Problem-Solving", "Quick Learner", "Analytical Thinking", "Self-Motivated", "Team Player"].map((st) =>
+                    h("span", { key: st, className: "px-2.5 py-1 bg-[#C8FF00] text-[#0A0A0A] border-2 border-[#0A0A0A]" }, st)
+                  )
+                )
+              )
+            )
+          ),
+
+          // CONTACT TERMINAL
+          h(
+            "section",
+            { id: "contact", className: "brutal-box p-6 sm:p-8 space-y-6" },
+            h(
+              "div",
+              {
+                className: "flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4",
+                style: { borderBottomWidth: "3px", borderBottomStyle: "solid", borderColor: "var(--border-color)" }
+              },
+              h(
+                "div",
+                null,
+                h("span", { className: "font-mono-brutal text-xs font-black bg-[#C8FF00] text-[#0A0A0A] px-2.5 py-1 border-2 border-[#0A0A0A] uppercase" }, "05 // ESTABLISH CONNECTION"),
+                h("h2", { className: "text-3xl sm:text-4xl font-black uppercase mt-2" }, "GET IN TOUCH")
+              ),
+              h(
+                "div",
+                { className: "flex flex-wrap gap-2" },
+                h("button", { onClick: () => copyText(PROFILE.email, "EMAIL"), className: "brutal-btn px-3 py-2 bg-[#C8FF00] text-[#0A0A0A] font-mono-brutal text-xs font-black uppercase" }, "COPY EMAIL"),
+                h("button", { onClick: () => copyText(PROFILE.phone, "PHONE"), className: "brutal-btn px-3 py-2 bg-[#00E5FF] text-[#0A0A0A] font-mono-brutal text-xs font-black uppercase" }, "COPY PHONE")
+              )
+            ),
+            h(
+              "div",
+              { className: "grid grid-cols-1 lg:grid-cols-12 gap-6" },
+              h(
+                "form",
+                { onSubmit: handleContactSubmit, className: "lg:col-span-7 space-y-4" },
+                h(
+                  "div",
+                  { className: "grid grid-cols-1 sm:grid-cols-2 gap-4" },
+                  h(
+                    "div",
+                    null,
+                    h("label", { className: "block font-mono-brutal text-xs font-black uppercase mb-1" }, "YOUR NAME"),
+                    h("input", {
+                      type: "text",
+                      value: formState.name,
+                      onChange: (e) => setFormState({ ...formState, name: e.target.value }),
+                      placeholder: "Recruiter / Hiring Manager",
+                      className: "w-full p-3 border-current font-mono-brutal text-sm bg-transparent focus:outline-none",
+                      style: { borderWidth: "3px", borderStyle: "solid" }
+                    })
+                  ),
+                  h(
+                    "div",
+                    null,
+                    h("label", { className: "block font-mono-brutal text-xs font-black uppercase mb-1" }, "YOUR EMAIL"),
+                    h("input", {
+                      type: "email",
+                      value: formState.email,
+                      onChange: (e) => setFormState({ ...formState, email: e.target.value }),
+                      placeholder: "name@company.com",
+                      className: "w-full p-3 border-current font-mono-brutal text-sm bg-transparent focus:outline-none",
+                      style: { borderWidth: "3px", borderStyle: "solid" }
+                    })
+                  )
+                ),
+                h(
+                  "div",
+                  null,
+                  h("label", { className: "block font-mono-brutal text-xs font-black uppercase mb-1" }, "MESSAGE / ROLE DETAILS"),
+                  h("textarea", {
+                    rows: "4",
+                    value: formState.message,
+                    onChange: (e) => setFormState({ ...formState, message: e.target.value }),
+                    placeholder: "Let's discuss IT Infrastructure, Technical Support, or Cybersecurity opportunities...",
+                    className: "w-full p-3 border-current font-mono-brutal text-sm bg-transparent focus:outline-none",
+                    style: { borderWidth: "3px", borderStyle: "solid" }
+                  })
+                ),
+                h(
+                  "div",
+                  { className: "flex flex-wrap gap-3" },
+                  h("button", { type: "submit", className: "brutal-btn px-6 py-3 bg-[#FF4D00] text-[#0A0A0A] font-mono-brutal text-xs sm:text-sm font-black uppercase" }, "QUEUE MESSAGE >_"),
+                  h(
+                    "a",
+                    {
+                      href: "mailto:" + PROFILE.email + "?subject=Opportunity%20for%20Sumit%20Kumar&body=" + encodeURIComponent(formState.message || "Hi Sumit, reaching out regarding your portfolio."),
+                      className: "brutal-btn px-5 py-3 bg-[#C8FF00] text-[#0A0A0A] font-mono-brutal text-xs sm:text-sm font-black uppercase"
+                    },
+                    "OPEN MAIL CLIENT ↗"
+                  )
+                )
+              ),
+              h(
+                "div",
+                {
+                  className: "lg:col-span-5 flex flex-col justify-between bg-[#0A0A0A] text-[#C8FF00] p-4 font-mono-brutal text-xs space-y-4",
+                  style: { borderWidth: "3px", borderStyle: "solid", borderColor: "var(--border-color)" }
+                },
+                h(
+                  "div",
+                  { className: "space-y-1.5" },
+                  h("div", { className: "text-[#FFFFFF] font-black border-b border-[#C8FF00]/40 pb-2 mb-2" }, "COMMS_TERMINAL // LIVE LOG"),
+                  terminalLogs.map((line, i) => h("div", { key: i, className: "leading-relaxed break-words" }, line))
+                ),
+                h(
+                  "div",
+                  { className: "border-t border-[#C8FF00]/40 pt-3 space-y-1.5 text-[#FFFFFF]" },
+                  h("div", null, "EMAIL: " + PROFILE.email),
+                  h("div", null, "PHONE: " + PROFILE.phone),
+                  h(
+                    "div",
+                    { className: "flex gap-3 pt-2" },
+                    h("a", { href: PROFILE.github, target: "_blank", rel: "noopener noreferrer", className: "underline text-[#C8FF00]" }, "GITHUB.COM/DEVIL-TECH-PRO ↗"),
+                    h("a", { href: PROFILE.linkedin, target: "_blank", rel: "noopener noreferrer", className: "underline text-[#00E5FF]" }, "LINKEDIN ↗")
+                  )
+                )
+              )
+            )
+          )
+        ),
+
+        // Footer
+        h(
+          "footer",
+          {
+            className: "border-t-4 mt-12 py-6 px-4 text-center font-mono-brutal text-xs font-bold uppercase",
+            style: { backgroundColor: "var(--surface)", color: "var(--ink)", borderColor: "var(--border-color)" }
+          },
+          "SUMIT KUMAR // BUILT WITH REACT 18 + THREE.JS + BRUTALIST UI // GHAZIABAD, INDIA"
+        ),
+
+        // Project Modal
+        selectedProject &&
+          h(
+            "div",
+            {
+              className: "fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4",
+              onClick: () => setSelectedProject(null)
+            },
+            h(
+              "div",
+              {
+                className: "brutal-box max-w-lg w-full p-6 space-y-4 relative",
+                onClick: (e) => e.stopPropagation()
+              },
+              h(
+                "div",
+                {
+                  className: "flex items-start justify-between gap-4 pb-3",
+                  style: { borderBottomWidth: "3px", borderBottomStyle: "solid", borderColor: "var(--border-color)" }
+                },
+                h(
+                  "div",
+                  null,
+                  h("span", { className: "font-mono-brutal text-xs font-black px-2 py-0.5 bg-[#C8FF00] text-[#0A0A0A] border border-[#0A0A0A]" }, selectedProject.tag + " // " + selectedProject.year),
+                  h("h3", { className: "text-2xl font-black uppercase mt-2" }, selectedProject.title)
+                ),
+                h("button", { onClick: () => setSelectedProject(null), className: "brutal-btn px-3 py-1 bg-[#FF4D00] text-[#0A0A0A] font-mono-brutal text-xs font-black" }, "X")
+              ),
+              h(
+                "ul",
+                { className: "space-y-2 text-sm list-disc pl-5" },
+                selectedProject.details.map((d, idx) => h("li", { key: idx }, d))
+              ),
+              h(
+                "div",
+                { className: "flex justify-end gap-3 pt-2" },
+                h("a", { href: selectedProject.repoUrl, target: "_blank", rel: "noopener noreferrer", className: "brutal-btn px-4 py-2 bg-[#C8FF00] text-[#0A0A0A] font-mono-brutal text-xs font-black uppercase" }, "VIEW ON GITHUB ↗"),
+                h("button", { onClick: () => setSelectedProject(null), className: "brutal-btn px-4 py-2 font-mono-brutal text-xs font-black uppercase", style: { backgroundColor: "var(--surface)", color: "var(--ink)" } }, "CLOSE")
+              )
+            )
+          )
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(h(App));
+  </script>
+</body>
+</html>
